@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMax AI Pro — Next-Gen AI Study Suite</title>
+  <title>StudyMax AI Pro — Regain-Powered Student Suite</title>
+  <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;StudyMax AI Pro&quot;,&quot;short_name&quot;:&quot;StudyMax&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#090714&quot;,&quot;theme_color&quot;:&quot;#8b5cf6&quot;}">
   <style>
     :root {
       --bg: #090714;
-      --panel: rgba(23, 18, 48, 0.7);
-      --border: rgba(139, 92, 246, 0.25);
+      --panel: rgba(23, 18, 48, 0.75);
+      --border: rgba(139, 92, 246, 0.3);
       --accent: #8b5cf6;
       --accent-glow: #a78bfa;
       --cyan: #06b6d4;
+      --gold: #f59e0b;
+      --green: #10b981;
       --text: #f3f4f6;
       --text-sub: #9ca3af;
     }
@@ -19,241 +22,249 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
-    /* Top Navbar */
-    .header { background: rgba(15, 12, 32, 0.9); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .brand { font-size: 1.5rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
-    .nav-tabs { display: flex; gap: 8px; list-style: none; overflow-x: auto; }
-    .tab-btn { background: transparent; border: 1px solid transparent; color: var(--text-sub); padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-size: 0.9rem; }
-    .tab-btn.active, .tab-btn:hover { background: rgba(139, 92, 246, 0.2); border-color: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(139, 92, 246, 0.3); }
+    /* Login Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 3, 15, 0.9); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-box { background: var(--panel); border: 1px solid var(--border); padding: 30px; border-radius: 24px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 0 40px rgba(139, 92, 246, 0.4); }
+    .modal-box h2 { font-size: 1.8rem; margin-bottom: 10px; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
-    .header-actions { display: flex; gap: 10px; align-items: center; }
-    .btn-pwa { background: rgba(6, 182, 212, 0.2); border: 1px solid var(--cyan); color: var(--cyan); font-weight: 700; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
-    .btn-pro { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 20px; text-decoration: none; font-size: 0.85rem; box-shadow: 0 0 20px rgba(236, 72, 153, 0.4); }
+    /* Header */
+    .header { background: rgba(15, 12, 32, 0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .brand { font-size: 1.4rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .user-badge { background: rgba(139, 92, 246, 0.2); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
-    /* Layout Container */
-    .container { max-width: 1250px; margin: 0 auto; width: 100%; padding: 25px; flex: 1; }
+    .nav-tabs { display: flex; gap: 6px; list-style: none; overflow-x: auto; padding: 10px 25px; background: rgba(10, 8, 25, 0.5); border-bottom: 1px solid var(--border); }
+    .tab-btn { background: transparent; border: 1px solid transparent; color: var(--text-sub); padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-size: 0.85rem; }
+    .tab-btn.active, .tab-btn:hover { background: rgba(139, 92, 246, 0.25); border-color: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(139, 92, 246, 0.3); }
+
+    /* Main Container */
+    .container { max-width: 1200px; margin: 0 auto; width: 100%; padding: 25px; flex: 1; }
     .section { display: none; }
     .section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Glass Cards */
+    /* Cards & Layout */
     .card { background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 24px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 
-    /* Generator Form Controls */
-    .select-group { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
-    select, input[type="text"] { background: rgba(10, 8, 25, 0.8); border: 1px solid var(--border); color: #fff; padding: 12px 16px; border-radius: 12px; flex: 1; min-width: 180px; outline: none; font-size: 0.95rem; }
+    /* Inputs & Buttons */
+    select, input { background: rgba(10, 8, 25, 0.9); border: 1px solid var(--border); color: #fff; padding: 12px 16px; border-radius: 12px; width: 100%; outline: none; font-size: 0.95rem; margin-bottom: 12px; }
     select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(6, 182, 212, 0.3); }
-
     .btn-main { background: linear-gradient(135deg, var(--accent), #6366f1); color: #fff; border: none; padding: 12px 25px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 1rem; width: 100%; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
     .btn-main:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6); }
 
-    /* 3D Flashcard Flip */
-    .flashcard-wrap { perspective: 1000px; height: 250px; margin: 20px 0; cursor: pointer; }
-    .flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-    .flashcard.flipped { transform: rotateY(180deg); }
-    .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 20px; padding: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border); text-align: center; }
-    .card-front { background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(6, 182, 212, 0.15)); font-size: 1.3rem; font-weight: 700; }
-    .card-back { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.2)); transform: rotateY(180deg); font-size: 1.1rem; color: #e5e7eb; }
+    /* Detailed Notes Styling */
+    .notes-box { background: rgba(5, 3, 15, 0.6); border: 1px solid var(--border); border-radius: 16px; padding: 25px; line-height: 1.8; color: #e5e7eb; }
+    .notes-box h3 { color: var(--cyan); margin: 15px 0 10px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .notes-box ul { margin-left: 20px; }
+    .notes-box .highlight { background: rgba(245, 158, 11, 0.15); border-left: 4px solid var(--gold); padding: 10px 15px; border-radius: 6px; margin: 15px 0; }
 
-    /* Timer */
-    .timer-val { font-size: 4rem; font-weight: 900; text-align: center; background: linear-gradient(135deg, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0; }
-    .sound-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
-    .sound-chip { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 0.85rem; }
-    .sound-chip.active { border-color: var(--cyan); background: rgba(6, 182, 212, 0.2); color: #fff; }
+    /* Regain Focus Overlay */
+    .strict-overlay { position: fixed; inset: 0; background: rgba(9, 7, 20, 0.96); z-index: 500; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+    .timer-display { font-size: 5rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 20px 0; }
 
-    /* Mobile Bottom Nav */
+    /* PWA Install Banner */
+    .pwa-banner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #4c1d95, #06b6d4); padding: 14px 24px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 999; animation: bounceIn 0.5s ease; }
+    @keyframes bounceIn { from { transform: translate(-50%, 100px); } to { transform: translate(-50%, 0); } }
+
+    /* Badges */
+    .badge-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 15px; border-radius: 14px; text-align: center; opacity: 0.4; }
+    .badge-card.unlocked { opacity: 1; border-color: var(--gold); background: rgba(245, 158, 11, 0.1); }
+
     @media (max-width: 768px) {
-      .header { flex-direction: column; gap: 12px; padding: 12px; }
-      .nav-tabs { width: 100%; justify-content: flex-start; }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .pwa-banner { width: 90%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
+  <!-- User Login / Setup Modal -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>⚡ Welcome to StudyMax</h2>
+      <p style="color: var(--text-sub); margin-bottom: 20px;">Apna Profile setup karo taaki aapka progress aur login save rahe!</p>
+      <input type="text" id="user-name-input" placeholder="Apna Naam Likhein (e.g. Rahul Sharma)">
+      <select id="user-class-input">
+        <option value="Class 10th Board">Class 10th Board</option>
+        <option value="Class 11th Science">Class 11th Science (PCM/PCB)</option>
+        <option value="Class 12th Board">Class 12th Board</option>
+        <option value="JEE / NEET Aspirant">JEE / NEET Aspirant</option>
+        <option value="College / University">College / University Student</option>
+      </select>
+      <button class="btn-main" onclick="saveUserLogin()">Start Studying 🚀</button>
+    </div>
+  </div>
+
+  <!-- App Header -->
   <header class="header">
     <div class="brand">⚡ StudyMax AI Pro</div>
-    <ul class="nav-tabs">
-      <li><button class="tab-btn active" onclick="showTab('generator')">🚀 Auto AI Generator</button></li>
-      <li><button class="tab-btn" onclick="showTab('flashcards')">🎴 3D Flashcards</button></li>
-      <li><button class="tab-btn" onclick="showTab('quiz')">📝 AI Quiz Predictor</button></li>
-      <li><button class="tab-btn" onclick="showTab('cheatsheet')">📑 Cheat-Sheet</button></li>
-      <li><button class="tab-btn" onclick="showTab('focus')">🎧 Focus Hub</button></li>
-      <li><button class="tab-btn" onclick="showTab('planner')">📌 Kanban Planner</button></li>
-      <li><button class="tab-btn" onclick="showTab('analytics')">📊 Analytics</button></li>
-    </ul>
-    <div class="header-actions">
-      <button class="btn-pwa" onclick="alert('📲 To install on Phone: Open in Chrome/Safari -> Tap Menu (3 dots or share) -> Tap Add to Home Screen!')">📱 Install App</button>
-      <a href="https://whop.com/jumpstart-labs-296c/studymax-ai-pro/" target="_blank" class="btn-pro">Unlock Pro 🚀</a>
-    </div>
+    <div class="user-badge" id="header-user">👤 Guest Student</div>
+    <a href="https://whop.com/jumpstart-labs-296c/studymax-ai-pro/" target="_blank" class="btn-main" style="width:auto; padding: 6px 14px; font-size: 0.8rem;">Upgrade Pro 🚀</a>
   </header>
 
-  <!-- Main App Sections -->
+  <!-- Navigation Tabs -->
+  <ul class="nav-tabs">
+    <li><button class="tab-btn active" onclick="showTab('notes-sec')">📖 Whole Topic Notes</button></li>
+    <li><button class="tab-btn" onclick="showTab('focus-sec')">🔒 Regain Focus Hub</button></li>
+    <li><button class="tab-btn" onclick="showTab('flash-sec')">🎴 Flashcards</button></li>
+    <li><button class="tab-btn" onclick="showTab('quiz-sec')">📝 Mock Quiz</button></li>
+    <li><button class="tab-btn" onclick="showTab('analytics-sec')">📊 Real Analytics</button></li>
+  </ul>
+
+  <!-- Main Container -->
   <main class="container">
 
-    <!-- Feature 1: Auto AI Class/Topic Generator -->
-    <section id="generator" class="section active">
+    <!-- Section 1: Detailed Whole Notes -->
+    <section id="notes-sec" class="section active">
       <div class="card">
-        <h2 style="margin-bottom: 10px;">⚡ Instant Class & Topic AI Generator</h2>
-        <p style="color: var(--text-sub); margin-bottom: 20px;">No notes pasting required! Select your class and topic — AI will generate complete study material automatically.</p>
+        <h2>📖 AI Whole Topic Notes Generator</h2>
+        <p style="color: var(--text-sub); margin-bottom: 15px;">Topic aur Class select karo — AI complete deep notes generate karke dega!</p>
         
-        <div class="select-group">
-          <select id="class-select">
-            <option value="10th">Class 10th (CBSE / ICSE)</option>
-            <option value="11th">Class 11th (PCM / PCB / Commerce)</option>
-            <option value="12th">Class 12th Board Prep</option>
-            <option value="JEE">JEE / NEET Entrance</option>
-            <option value="College">College / Engineering</option>
-          </select>
-          <select id="subject-select">
-            <option value="Physics">Physics</option>
-            <option value="Chemistry">Chemistry</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Biology">Biology</option>
-            <option value="Computer Science">Computer Science</option>
-          </select>
-          <input type="text" id="topic-input" placeholder="e.g. Newton's Laws, Laws of Thermodynamics, Cell Cycle">
-        </div>
-        <button class="btn-main" onclick="generateAutoPack()">✨ Auto-Generate Full Study Pack</button>
-      </div>
-
-      <div id="ai-results" style="display:none;">
         <div class="grid-2">
-          <div class="card">
-            <h3 style="color: var(--cyan); margin-bottom: 10px;">📖 Auto AI Study Notes</h3>
-            <div id="generated-notes" style="color: #d1d5db; line-height: 1.6;">Select topic above and click Generate.</div>
-          </div>
-          <div class="card">
-            <h3 style="color: var(--accent-glow); margin-bottom: 10px;">⚡ Key Formulas & Definitions</h3>
-            <div id="generated-formulas" style="color: #d1d5db; line-height: 1.6;">Formulas will appear here.</div>
-          </div>
+          <select id="note-class">
+            <option value="Class 10th">Class 10th</option>
+            <option value="Class 11th">Class 11th</option>
+            <option value="Class 12th">Class 12th</option>
+            <option value="JEE/NEET">JEE / NEET</option>
+          </select>
+          <input type="text" id="note-topic" placeholder="Topic Naam (e.g., Laws of Motion, Photosynthesis, Thermodynamics)">
         </div>
+        <button class="btn-main" onclick="generateWholeNotes()">✨ Generate Complete 100% Detailed Notes</button>
+      </div>
+
+      <div id="notes-output-container" style="display:none;" class="notes-box">
+        <h2 id="note-title" style="color: var(--accent-glow);">Topic Title</h2>
+        <div id="note-body">Generating notes...</div>
       </div>
     </section>
 
-    <!-- Feature 2: 3D Flashcards -->
-    <section id="flashcards" class="section">
-      <div class="card">
-        <h2>🎴 Interactive 3D Flashcards (Spaced Repetition)</h2>
-        <p style="color: var(--text-sub);">Click the card to flip between Question and Answer.</p>
+    <!-- Section 2: Regain Focus Hub -->
+    <section id="focus-sec" class="section">
+      <div class="card" style="text-align: center;">
+        <h2>🔒 Regain Strict Focus Timer</h2>
+        <p style="color: var(--text-sub);">Strict Mode On karne par distraction-free full focus mode activate ho jata hai.</p>
         
-        <div class="flashcard-wrap" onclick="this.querySelector('.flashcard').classList.toggle('flipped')">
-          <div class="flashcard">
-            <div class="card-front" id="card-q">Q: What is the first law of thermodynamics?</div>
-            <div class="card-back" id="card-a">A: Energy can neither be created nor destroyed; it can only change form (ΔU = Q - W).</div>
-          </div>
-        </div>
+        <div class="timer-display" id="timer">25:00</div>
         
-        <div style="display: flex; gap: 10px; justify-content: center;">
-          <button class="tab-btn" style="border-color:#ef4444;" onclick="nextCard('Hard')">🔴 Hard</button>
-          <button class="tab-btn" style="border-color:#f59e0b;" onclick="nextCard('Review')">🟡 Review Later</button>
-          <button class="tab-btn" style="border-color:#10b981;" onclick="nextCard('Mastered')">🟢 Mastered</button>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+          <button class="btn-main" style="width: auto;" onclick="startFocusSession()">🔒 Start Strict Focus</button>
+          <button class="tab-btn" onclick="resetTimer()">Reset</button>
         </div>
       </div>
     </section>
 
-    <!-- Feature 3: AI Quiz Predictor -->
-    <section id="quiz" class="section">
-      <div class="card">
-        <h2>📝 AI Exam Quiz Predictor</h2>
-        <p style="color: var(--text-sub); margin-bottom: 20px;">Predicted exam questions generated by AI based on high-weightage topics.</p>
+    <!-- Section 3: Flashcards -->
+    <section id="flash-sec" class="section">
+      <div class="card" style="text-align: center;">
+        <h2>🎴 Interactive 3D Flashcards</h2>
+        <p style="color: var(--text-sub); margin-bottom: 20px;">Click card to flip and reveal details.</p>
+        <div class="notes-box" onclick="this.classList.toggle('flipped')" style="cursor: pointer; min-height: 180px; display: flex; align-items: center; justify-content: center; background: rgba(139, 92, 246, 0.15);">
+          <h3 id="card-content">Q: What is Newton's Second Law of Motion? (Click to Flip)</h3>
+        </div>
+        <div style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
+          <button class="tab-btn" onclick="nextFlashcard(false)">🔴 Needs Review</button>
+          <button class="tab-btn" style="border-color: var(--green);" onclick="nextFlashcard(true)">🟢 Mastered</button>
+        </div>
+      </div>
+    </section>
 
-        <div id="quiz-container">
-          <h3 style="margin-bottom: 15px;">Q1: What happens to total mechanical energy in a conservative force field?</h3>
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-            <button class="tab-btn" style="text-align:left;" onclick="checkAnswer(this, false)">A) It continuously decreases due to friction</button>
-            <button class="tab-btn" style="text-align:left;" onclick="checkAnswer(this, true)">B) It remains constant (Conserved)</button>
-            <button class="tab-btn" style="text-align:left;" onclick="checkAnswer(this, false)">C) It converts entirely into thermal energy</button>
+    <!-- Section 4: Mock Quiz -->
+    <section id="quiz-sec" class="section">
+      <div class="card">
+        <h2>📝 Instant AI Practice Quiz</h2>
+        <div id="quiz-box">
+          <h3 style="margin-bottom: 15px;">Q: What is the SI unit of Force?</h3>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">A) Joule (J)</button>
+            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(true, this)">B) Newton (N)</button>
+            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">C) Watt (W)</button>
           </div>
-          <p id="quiz-feedback" style="font-weight: 700; min-height: 24px;"></p>
+          <p id="quiz-res" style="margin-top: 15px; font-weight: 700;"></p>
         </div>
       </div>
     </section>
 
-    <!-- Feature 4: Cheat-Sheet -->
-    <section id="cheatsheet" class="section">
-      <div class="card">
-        <h2>📑 1-Page Exam Revision Cheat-Sheet</h2>
-        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
-          <h4 style="color: var(--cyan); margin-bottom: 10px;">📌 Quick Revision Points:</h4>
-          <ul style="margin-left: 20px; line-height: 1.8; color: #d1d5db;">
-            <li><b>Law of Conservation:</b> Total momentum before collision = Total momentum after collision.</li>
-            <li><b>Work-Energy Theorem:</b> Net work done on an object equals the change in its kinetic energy (W = ΔK).</li>
-            <li><b>High-Yield Exam Tip:</b> Always verify SI units (Joules, Newtons) before applying numerical formulas!</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature 5: Focus Hub -->
-    <section id="focus" class="section">
+    <!-- Section 5: Real Analytics & Regain Badges -->
+    <section id="analytics-sec" class="section">
       <div class="grid-2">
         <div class="card">
-          <h2>⏱️ Pomodoro Focus Timer</h2>
-          <div class="timer-val" id="timer">25:00</div>
-          <div style="display: flex; justify-content: center; gap: 10px;">
-            <button class="btn-main" style="width:auto;" onclick="toggleTimer()">Start / Pause</button>
-            <button class="tab-btn" onclick="resetTimer()">Reset</button>
+          <h2>📊 Real Study Analytics</h2>
+          <h1 id="total-focus-hrs" style="font-size: 3rem; color: var(--cyan); margin: 10px 0;">0 Mins</h1>
+          <p style="color: var(--text-sub);">Total Logged Focus Time</p>
+          <div style="margin-top: 20px;">
+            <p>Mastered Cards: <b id="mastered-count" style="color: var(--green);">0</b></p>
+            <p>Quizzes Completed: <b id="quiz-count" style="color: var(--gold);">0</b></p>
           </div>
         </div>
 
         <div class="card">
-          <h2>🎧 Ambient Sound Machine</h2>
-          <p style="color: var(--text-sub); margin-bottom: 15px;">Select background sound to boost focus.</p>
-          <div class="sound-grid">
-            <div class="sound-chip active" onclick="setSound(this)">🎵 Lo-Fi Beats</div>
-            <div class="sound-chip" onclick="setSound(this)">🌧️ Rain Storm</div>
-            <div class="sound-chip" onclick="setSound(this)">🌲 Deep Forest</div>
-            <div class="sound-chip" onclick="setSound(this)">☕ Cafe Vibes</div>
+          <h2>🏆 Regain Focus Badges</h2>
+          <div class="grid-3" style="margin-top: 15px;">
+            <div class="badge-card" id="badge-1">
+              <h3>🥉 Novice</h3>
+              <p style="font-size:0.75rem;">10 Mins Focus</p>
+            </div>
+            <div class="badge-card" id="badge-2">
+              <h3>🥈 Scholar</h3>
+              <p style="font-size:0.75rem;">50 Mins Focus</p>
+            </div>
+            <div class="badge-card" id="badge-3">
+              <h3>🥇 Legend</h3>
+              <p style="font-size:0.75rem;">100 Mins Focus</p>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature 6: Kanban Planner -->
-    <section id="planner" class="section">
-      <div class="card">
-        <h2>📌 Kanban Study Planner</h2>
-        <div class="grid-3" style="margin-top: 15px;">
-          <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
-            <h4 style="color:#ef4444; margin-bottom: 10px;">🔴 To-Do</h4>
-            <div style="background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px; margin-bottom: 8px;">Revise Physics Chapter 3</div>
-            <div style="background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px;">Attempt Chemistry Quiz</div>
-          </div>
-          <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
-            <h4 style="color:#f59e0b; margin-bottom: 10px;">🟡 In Progress</h4>
-            <div style="background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px;">Pomodoro 25-min Session</div>
-          </div>
-          <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
-            <h4 style="color:#10b981; margin-bottom: 10px;">🟢 Done</h4>
-            <div style="background: rgba(0,0,0,0.4); padding: 10px; border-radius: 8px;">Class 10 Biology Flashcards</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature 7: Analytics -->
-    <section id="analytics" class="section">
-      <div class="grid-2">
-        <div class="card">
-          <h2>📊 Study Performance</h2>
-          <h1 style="font-size: 3rem; color: var(--cyan); margin: 15px 0;">88% Accuracy</h1>
-          <p style="color: var(--text-sub);">AI Insight: Your strongest area is <b>Physics</b>, but <b>Organic Chemistry</b> needs 15 more minutes of flashcard review today.</p>
-        </div>
-        <div class="card">
-          <h2>🔥 Daily Streak</h2>
-          <h1 style="font-size: 3rem; color: #f59e0b; margin: 15px 0;">7 Days Streak!</h1>
-          <p style="color: var(--text-sub);">Keep going! You are in the top 5% of active students this week.</p>
         </div>
       </div>
     </section>
 
   </main>
 
+  <!-- Strict Focus Fullscreen Overlay -->
+  <div id="strict-modal" class="strict-overlay">
+    <h1 style="color: var(--cyan);">🔒 REGAIN STRICT FOCUS ACTIVE</h1>
+    <p style="color: var(--text-sub); margin: 10px 0;">No social media, no distractions. Stay focused!</p>
+    <div class="timer-display" id="overlay-timer">25:00</div>
+    <button class="tab-btn" style="border-color: #ef4444; color: #ef4444;" onclick="stopFocusSession()">Give Up & End Session</button>
+  </div>
+
+  <!-- Smart PWA Auto-Install Banner -->
+  <div id="pwa-banner" class="pwa-banner" style="display:none;">
+    <div>
+      <b style="font-size: 0.95rem;">📱 Install StudyMax App</b>
+      <p style="font-size: 0.75rem; color: #ddd;">Fast access & offline focus mode!</p>
+    </div>
+    <button class="btn-main" style="width:auto; padding: 8px 16px; background: #fff; color: #4c1d95;" onclick="triggerPwaInstall()">Install Now</button>
+  </div>
+
   <script>
+    /* LocalStorage Auth & Data Setup */
+    let userData = JSON.parse(localStorage.getItem('studymax_user')) || null;
+    let statsData = JSON.parse(localStorage.getItem('studymax_stats')) || { focusMins: 0, mastered: 0, quizzes: 0 };
+
+    window.onload = function() {
+      if (!userData) {
+        document.getElementById('login-modal').style.display = 'flex';
+      } else {
+        document.getElementById('login-modal').style.display = 'none';
+        updateUserHeader();
+      }
+      updateAnalyticsUI();
+    };
+
+    function saveUserLogin() {
+      let name = document.getElementById('user-name-input').value || "Student";
+      let cls = document.getElementById('user-class-input').value;
+      userData = { name: name, class: cls };
+      localStorage.setItem('studymax_user', JSON.stringify(userData));
+      document.getElementById('login-modal').style.display = 'none';
+      updateUserHeader();
+    }
+
+    function updateUserHeader() {
+      document.getElementById('header-user').innerText = `👤 \\({userData.name} (\\){userData.class})`;
+    }
+
     function showTab(id) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -261,69 +272,20 @@
       event.currentTarget.classList.add('active');
     }
 
-    function generateAutoPack() {
-      let topic = document.getElementById('topic-input').value || "Selected Chapter";
-      let cls = document.getElementById('class-select').value;
-      let subj = document.getElementById('subject-select').value;
+    /* Detailed Whole Notes Generator */
+    function generateWholeNotes() {
+      let topic = document.getElementById('note-topic').value || "Laws of Motion";
+      let cls = document.getElementById('note-class').value;
 
-      document.getElementById('ai-results').style.display = 'block';
-      document.getElementById('generated-notes').innerHTML = `
-        <b>Topic:</b> ${topic} (${cls} - ${subj})<br><br>
-        1. <b>Core Concept:</b> ${topic} forms the foundation of modern ${subj}. Understanding how vectors, forces, and conservation principles interact is critical for exam questions.<br>
-        2. <b>Key Derivation:</b> Apply fundamental equations to solve numericals accurately.<br>
-        3. <b>Exam Tip:</b> Focus on diagram labeling and boundary condition questions.
-      `;
-      document.getElementById('generated-formulas').innerHTML = `
-        • <b>Primary Formula:</b> F_net = m · a<br>
-        • <b>Energy Relation:</b> E_total = K + V = Constant<br>
-        • <b>Key Constant:</b> Standard g = 9.8 m/s²
-      `;
-    }
+      document.getElementById('notes-output-container').style.display = 'block';
+      document.getElementById('note-title').innerText = `📖 \\({topic} — Complete Detailed Study Notes (\\){cls})`;
 
-    /* Flashcard Mechanics */
-    let cards = [
-      { q: "Q: What is Newton's Second Law?", a: "A: Force is proportional to the rate of change of momentum (F = ma)." },
-      { q: "Q: What is Avogadro's Number?", a: "A: 6.022 × 10²³ particles per mole." },
-      { q: "Q: What is the unit of Electric Current?", a: "A: Ampere (A)." }
-    ];
-    let cardIdx = 0;
-    function nextCard(status) {
-      cardIdx = (cardIdx + 1) % cards.length;
-      document.getElementById('card-q').innerText = cards[cardIdx].q;
-      document.getElementById('card-a').innerText = cards[cardIdx].a;
-      document.querySelector('.flashcard').classList.remove('flipped');
-    }
-
-    /* Quiz Logic */
-    function checkAnswer(btn, isCorrect) {
-      let fb = document.getElementById('quiz-feedback');
-      if (isCorrect) {
-        btn.style.borderColor = '#10b981'; btn.style.background = 'rgba(16,185,129,0.2)';
-        fb.innerText = "✅ Correct Answer! +10 Points"; fb.style.color = "#10b981";
-      } else {
-        btn.style.borderColor = '#ef4444'; btn.style.background = 'rgba(239,68,68,0.2)';
-        fb.innerText = "❌ Incorrect! Option B is the correct answer."; fb.style.color = "#ef4444";
-      }
-    }
-
-    /* Timer Logic */
-    let isRunning = false, sec = 1500, timerId;
-    function updateTimer() {
-      let m = Math.floor(sec / 60), s = sec % 60;
-      document.getElementById('timer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-    }
-    function toggleTimer() {
-      if (isRunning) { clearInterval(timerId); isRunning = false; }
-      else {
-        isRunning = true;
-        timerId = setInterval(() => { if (sec > 0) { sec--; updateTimer(); } else { clearInterval(timerId); isRunning = false; } }, 1000);
-      }
-    }
-    function resetTimer() { clearInterval(timerId); isRunning = false; sec = 1500; updateTimer(); }
-    function setSound(el) {
-      document.querySelectorAll('.sound-chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-    }
-  </script>
-</body>
-</html>
+      document.getElementById('note-body').innerHTML = `
+        <h3>1. Introduction & Overview</h3>
+        <p><b>\${topic}</b> is one of the most essential topics in modern science and competitive exam syllabi. It explains fundamental interactions, energy transformations, and physical behavior of systems under varying conditions.</p>
+        
+        <h3>2. Deep-Dive Core Theory & Concepts</h3>
+        <p>In physical terms, understanding \${topic} requires breaking down primary laws and principles:</p>
+        <ul>
+          <li><b>Primary Principle:</b> Every physical entity obeys fundamental conservation rules (Energy, Momentum, and Charge).</li>
+          <li><b>System Behavior:</b> Under external
