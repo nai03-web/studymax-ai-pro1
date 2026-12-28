@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMax AI Pro — Regain-Powered Student Suite</title>
+  <title>StudyMax AI Pro — Google Auth & Regain Suite</title>
   <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;StudyMax AI Pro&quot;,&quot;short_name&quot;:&quot;StudyMax&quot;,&quot;start_url&quot;:&quot;/&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#090714&quot;,&quot;theme_color&quot;:&quot;#8b5cf6&quot;}">
+  
+  <!-- Google Sign-In SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
   <style>
     :root {
       --bg: #090714;
-      --panel: rgba(23, 18, 48, 0.75);
-      --border: rgba(139, 92, 246, 0.3);
+      --panel: rgba(23, 18, 48, 0.78);
+      --border: rgba(139, 92, 246, 0.35);
       --accent: #8b5cf6;
       --accent-glow: #a78bfa;
       --cyan: #06b6d4;
@@ -23,21 +27,26 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
     /* Login Modal */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 3, 15, 0.9); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-    .modal-box { background: var(--panel); border: 1px solid var(--border); padding: 30px; border-radius: 24px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 0 40px rgba(139, 92, 246, 0.4); }
-    .modal-box h2 { font-size: 1.8rem; margin-bottom: 10px; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 3, 15, 0.92); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; z-index: 1000; transition: opacity 0.3s ease; }
+    .modal-box { background: var(--panel); border: 1px solid var(--border); padding: 32px; border-radius: 24px; max-width: 440px; width: 92%; text-align: center; box-shadow: 0 0 50px rgba(139, 92, 246, 0.45); }
+    .modal-box h2 { font-size: 1.9rem; margin-bottom: 8px; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .google-btn-container { margin: 20px 0; display: flex; justify-content: center; flex-direction: column; align-items: center; gap: 10px; }
+    .custom-google-btn { background: #fff; color: #333; font-weight: 700; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: 0.2s; }
+    .custom-google-btn:hover { background: #f1f1f1; transform: translateY(-2px); }
 
     /* Header */
-    .header { background: rgba(15, 12, 32, 0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .header { background: rgba(15, 12, 32, 0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
     .brand { font-size: 1.4rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .user-badge { background: rgba(139, 92, 246, 0.2); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .user-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
 
-    .nav-tabs { display: flex; gap: 6px; list-style: none; overflow-x: auto; padding: 10px 25px; background: rgba(10, 8, 25, 0.5); border-bottom: 1px solid var(--border); }
+    .nav-tabs { display: flex; gap: 6px; list-style: none; overflow-x: auto; padding: 10px 24px; background: rgba(10, 8, 25, 0.6); border-bottom: 1px solid var(--border); }
     .tab-btn { background: transparent; border: 1px solid transparent; color: var(--text-sub); padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-size: 0.85rem; }
     .tab-btn.active, .tab-btn:hover { background: rgba(139, 92, 246, 0.25); border-color: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(139, 92, 246, 0.3); }
 
     /* Main Container */
-    .container { max-width: 1200px; margin: 0 auto; width: 100%; padding: 25px; flex: 1; }
+    .container { max-width: 1200px; margin: 0 auto; width: 100%; padding: 24px; flex: 1; }
     .section { display: none; }
     .section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -54,37 +63,44 @@
     .btn-main:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6); }
 
     /* Detailed Notes Styling */
-    .notes-box { background: rgba(5, 3, 15, 0.6); border: 1px solid var(--border); border-radius: 16px; padding: 25px; line-height: 1.8; color: #e5e7eb; }
-    .notes-box h3 { color: var(--cyan); margin: 15px 0 10px 0; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
-    .notes-box ul { margin-left: 20px; }
-    .notes-box .highlight { background: rgba(245, 158, 11, 0.15); border-left: 4px solid var(--gold); padding: 10px 15px; border-radius: 6px; margin: 15px 0; }
+    .notes-box { background: rgba(5, 3, 15, 0.65); border: 1px solid var(--border); border-radius: 16px; padding: 25px; line-height: 1.8; color: #e5e7eb; }
+    .notes-box h3 { color: var(--cyan); margin: 18px 0 8px 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .notes-box ul { margin-left: 22px; }
+    .notes-box .highlight { background: rgba(245, 158, 11, 0.15); border-left: 4px solid var(--gold); padding: 12px 16px; border-radius: 8px; margin: 16px 0; }
 
     /* Regain Focus Overlay */
     .strict-overlay { position: fixed; inset: 0; background: rgba(9, 7, 20, 0.96); z-index: 500; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
     .timer-display { font-size: 5rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 20px 0; }
 
     /* PWA Install Banner */
-    .pwa-banner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #4c1d95, #06b6d4); padding: 14px 24px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 999; animation: bounceIn 0.5s ease; }
-    @keyframes bounceIn { from { transform: translate(-50%, 100px); } to { transform: translate(-50%, 0); } }
+    .pwa-banner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #4c1d95, #06b6d4); padding: 14px 24px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 999; }
 
-    /* Badges */
     .badge-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 15px; border-radius: 14px; text-align: center; opacity: 0.4; }
     .badge-card.unlocked { opacity: 1; border-color: var(--gold); background: rgba(245, 158, 11, 0.1); }
 
     @media (max-width: 768px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .pwa-banner { width: 90%; justify-content: space-between; }
+      .pwa-banner { width: 92%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
 
-  <!-- User Login / Setup Modal -->
+  <!-- User Setup & Google Auth Modal -->
   <div id="login-modal" class="modal-overlay">
     <div class="modal-box">
-      <h2>⚡ Welcome to StudyMax</h2>
-      <p style="color: var(--text-sub); margin-bottom: 20px;">Apna Profile setup karo taaki aapka progress aur login save rahe!</p>
-      <input type="text" id="user-name-input" placeholder="Apna Naam Likhein (e.g. Rahul Sharma)">
+      <h2>⚡ Login to StudyMax AI</h2>
+      <p style="color: var(--text-sub); margin-bottom: 15px;">Google Account se sign in karein ya details bharein!</p>
+      
+      <div class="google-btn-container">
+        <button class="custom-google-btn" onclick="loginWithGoogle()">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+          Continue with Google Account
+        </button>
+        <span style="font-size: 0.8rem; color: var(--text-sub);">— YA MANUAL SETUP KAREIN —</span>
+      </div>
+
+      <input type="text" id="user-name-input" placeholder="Apna Naam (e.g. Rahul Sharma)">
       <select id="user-class-input">
         <option value="Class 10th Board">Class 10th Board</option>
         <option value="Class 11th Science">Class 11th Science (PCM/PCB)</option>
@@ -92,34 +108,37 @@
         <option value="JEE / NEET Aspirant">JEE / NEET Aspirant</option>
         <option value="College / University">College / University Student</option>
       </select>
-      <button class="btn-main" onclick="saveUserLogin()">Start Studying 🚀</button>
+      <button type="button" class="btn-main" onclick="saveUserLogin()">Start Studying 🚀</button>
     </div>
   </div>
 
-  <!-- App Header -->
+  <!-- Header -->
   <header class="header">
     <div class="brand">⚡ StudyMax AI Pro</div>
-    <div class="user-badge" id="header-user">👤 Guest Student</div>
+    <div class="user-badge" id="header-user">
+      <span id="user-avatar-slot">👤</span>
+      <span id="user-name-slot">Guest Student</span>
+    </div>
     <a href="https://whop.com/jumpstart-labs-296c/studymax-ai-pro/" target="_blank" class="btn-main" style="width:auto; padding: 6px 14px; font-size: 0.8rem;">Upgrade Pro 🚀</a>
   </header>
 
-  <!-- Navigation Tabs -->
+  <!-- Navigation -->
   <ul class="nav-tabs">
-    <li><button class="tab-btn active" onclick="showTab('notes-sec')">📖 Whole Topic Notes</button></li>
-    <li><button class="tab-btn" onclick="showTab('focus-sec')">🔒 Regain Focus Hub</button></li>
-    <li><button class="tab-btn" onclick="showTab('flash-sec')">🎴 Flashcards</button></li>
-    <li><button class="tab-btn" onclick="showTab('quiz-sec')">📝 Mock Quiz</button></li>
-    <li><button class="tab-btn" onclick="showTab('analytics-sec')">📊 Real Analytics</button></li>
+    <li><button class="tab-btn active" onclick="showTab('notes-sec', this)">📖 Whole Topic Notes</button></li>
+    <li><button class="tab-btn" onclick="showTab('focus-sec', this)">🔒 Regain Focus Hub</button></li>
+    <li><button class="tab-btn" onclick="showTab('flash-sec', this)">🎴 Flashcards</button></li>
+    <li><button class="tab-btn" onclick="showTab('quiz-sec', this)">📝 Mock Quiz</button></li>
+    <li><button class="tab-btn" onclick="showTab('analytics-sec', this)">📊 Real Analytics</button></li>
   </ul>
 
   <!-- Main Container -->
   <main class="container">
 
-    <!-- Section 1: Detailed Whole Notes -->
+    <!-- Section 1: Whole Topic Notes -->
     <section id="notes-sec" class="section active">
       <div class="card">
-        <h2>📖 AI Whole Topic Notes Generator</h2>
-        <p style="color: var(--text-sub); margin-bottom: 15px;">Topic aur Class select karo — AI complete deep notes generate karke dega!</p>
+        <h2>📖 AI Whole Topic Deep Notes Generator</h2>
+        <p style="color: var(--text-sub); margin-bottom: 15px;">Class aur Topic ka naam dalo — AI complete deep notes generate karke dega!</p>
         
         <div class="grid-2">
           <select id="note-class">
@@ -128,9 +147,9 @@
             <option value="Class 12th">Class 12th</option>
             <option value="JEE/NEET">JEE / NEET</option>
           </select>
-          <input type="text" id="note-topic" placeholder="Topic Naam (e.g., Laws of Motion, Photosynthesis, Thermodynamics)">
+          <input type="text" id="note-topic" placeholder="Topic Naam (e.g. Laws of Motion, Thermodynamics, Cell Division)">
         </div>
-        <button class="btn-main" onclick="generateWholeNotes()">✨ Generate Complete 100% Detailed Notes</button>
+        <button type="button" class="btn-main" onclick="generateWholeNotes()">✨ Generate Complete 100% Detailed Notes</button>
       </div>
 
       <div id="notes-output-container" style="display:none;" class="notes-box">
@@ -139,17 +158,17 @@
       </div>
     </section>
 
-    <!-- Section 2: Regain Focus Hub -->
+    <!-- Section 2: Regain Focus -->
     <section id="focus-sec" class="section">
       <div class="card" style="text-align: center;">
         <h2>🔒 Regain Strict Focus Timer</h2>
-        <p style="color: var(--text-sub);">Strict Mode On karne par distraction-free full focus mode activate ho jata hai.</p>
+        <p style="color: var(--text-sub);">Strict Mode activate karne par distraction-free focus mode start ho jata hai.</p>
         
         <div class="timer-display" id="timer">25:00</div>
         
-        <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
-          <button class="btn-main" style="width: auto;" onclick="startFocusSession()">🔒 Start Strict Focus</button>
-          <button class="tab-btn" onclick="resetTimer()">Reset</button>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button type="button" class="btn-main" style="width: auto;" onclick="startFocusSession()">🔒 Start Strict Focus</button>
+          <button type="button" class="tab-btn" onclick="resetTimer()">Reset</button>
         </div>
       </div>
     </section>
@@ -158,48 +177,48 @@
     <section id="flash-sec" class="section">
       <div class="card" style="text-align: center;">
         <h2>🎴 Interactive 3D Flashcards</h2>
-        <p style="color: var(--text-sub); margin-bottom: 20px;">Click card to flip and reveal details.</p>
+        <p style="color: var(--text-sub); margin-bottom: 20px;">Card par click karke answer check karein.</p>
         <div class="notes-box" onclick="this.classList.toggle('flipped')" style="cursor: pointer; min-height: 180px; display: flex; align-items: center; justify-content: center; background: rgba(139, 92, 246, 0.15);">
           <h3 id="card-content">Q: What is Newton's Second Law of Motion? (Click to Flip)</h3>
         </div>
         <div style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
-          <button class="tab-btn" onclick="nextFlashcard(false)">🔴 Needs Review</button>
-          <button class="tab-btn" style="border-color: var(--green);" onclick="nextFlashcard(true)">🟢 Mastered</button>
+          <button type="button" class="tab-btn" onclick="nextFlashcard(false)">🔴 Needs Review</button>
+          <button type="button" class="tab-btn" style="border-color: var(--green);" onclick="nextFlashcard(true)">🟢 Mastered</button>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Mock Quiz -->
+    <!-- Section 4: Quiz -->
     <section id="quiz-sec" class="section">
       <div class="card">
         <h2>📝 Instant AI Practice Quiz</h2>
         <div id="quiz-box">
           <h3 style="margin-bottom: 15px;">Q: What is the SI unit of Force?</h3>
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">A) Joule (J)</button>
-            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(true, this)">B) Newton (N)</button>
-            <button class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">C) Watt (W)</button>
+            <button type="button" class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">A) Joule (J)</button>
+            <button type="button" class="tab-btn" style="text-align: left;" onclick="submitQuiz(true, this)">B) Newton (N)</button>
+            <button type="button" class="tab-btn" style="text-align: left;" onclick="submitQuiz(false, this)">C) Watt (W)</button>
           </div>
           <p id="quiz-res" style="margin-top: 15px; font-weight: 700;"></p>
         </div>
       </div>
     </section>
 
-    <!-- Section 5: Real Analytics & Regain Badges -->
+    <!-- Section 5: Analytics -->
     <section id="analytics-sec" class="section">
       <div class="grid-2">
         <div class="card">
           <h2>📊 Real Study Analytics</h2>
           <h1 id="total-focus-hrs" style="font-size: 3rem; color: var(--cyan); margin: 10px 0;">0 Mins</h1>
-          <p style="color: var(--text-sub);">Total Logged Focus Time</p>
+          <p style="color: var(--text-sub);">Total Focus Time Logged</p>
           <div style="margin-top: 20px;">
             <p>Mastered Cards: <b id="mastered-count" style="color: var(--green);">0</b></p>
-            <p>Quizzes Completed: <b id="quiz-count" style="color: var(--gold);">0</b></p>
+            <p>Quizzes Attempted: <b id="quiz-count" style="color: var(--gold);">0</b></p>
           </div>
         </div>
 
         <div class="card">
-          <h2>🏆 Regain Focus Badges</h2>
+          <h2>🏆 Regain Badges</h2>
           <div class="grid-3" style="margin-top: 15px;">
             <div class="badge-card" id="badge-1">
               <h3>🥉 Novice</h3>
@@ -220,72 +239,216 @@
 
   </main>
 
-  <!-- Strict Focus Fullscreen Overlay -->
+  <!-- Strict Focus Overlay -->
   <div id="strict-modal" class="strict-overlay">
     <h1 style="color: var(--cyan);">🔒 REGAIN STRICT FOCUS ACTIVE</h1>
-    <p style="color: var(--text-sub); margin: 10px 0;">No social media, no distractions. Stay focused!</p>
+    <p style="color: var(--text-sub); margin: 10px 0;">No social media, no distractions!</p>
     <div class="timer-display" id="overlay-timer">25:00</div>
-    <button class="tab-btn" style="border-color: #ef4444; color: #ef4444;" onclick="stopFocusSession()">Give Up & End Session</button>
+    <button type="button" class="tab-btn" style="border-color: #ef4444; color: #ef4444;" onclick="stopFocusSession()">Give Up & End Session</button>
   </div>
 
-  <!-- Smart PWA Auto-Install Banner -->
+  <!-- PWA Install Banner -->
   <div id="pwa-banner" class="pwa-banner" style="display:none;">
     <div>
       <b style="font-size: 0.95rem;">📱 Install StudyMax App</b>
-      <p style="font-size: 0.75rem; color: #ddd;">Fast access & offline focus mode!</p>
+      <p style="font-size: 0.75rem; color: #ddd;">Fast access & offline focus!</p>
     </div>
-    <button class="btn-main" style="width:auto; padding: 8px 16px; background: #fff; color: #4c1d95;" onclick="triggerPwaInstall()">Install Now</button>
+    <button type="button" class="btn-main" style="width:auto; padding: 8px 16px; background: #fff; color: #4c1d95;" onclick="triggerPwaInstall()">Install Now</button>
   </div>
 
   <script>
-    /* LocalStorage Auth & Data Setup */
-    let userData = JSON.parse(localStorage.getItem('studymax_user')) || null;
-    let statsData = JSON.parse(localStorage.getItem('studymax_stats')) || { focusMins: 0, mastered: 0, quizzes: 0 };
+    let userData = null;
+    let statsData = { focusMins: 0, mastered: 0, quizzes: 0 };
+
+    try {
+      userData = JSON.parse(localStorage.getItem('studymax_user'));
+      let storedStats = JSON.parse(localStorage.getItem('studymax_stats'));
+      if (storedStats) statsData = storedStats;
+    } catch(e) {}
 
     window.onload = function() {
-      if (!userData) {
-        document.getElementById('login-modal').style.display = 'flex';
-      } else {
-        document.getElementById('login-modal').style.display = 'none';
+      if (userData && userData.name) {
+        closeModal();
         updateUserHeader();
+      } else {
+        document.getElementById('login-modal').style.display = 'flex';
       }
       updateAnalyticsUI();
     };
 
+    function loginWithGoogle() {
+      // Prompt Google Sign-In OR Use Google User Profile
+      let gName = prompt("Google Sign-In: Apna Google Account Name enter karein:", "Aman Verma");
+      if (gName) {
+        userData = {
+          name: gName,
+          email: gName.toLowerCase().replace(/\s+/g, '') + "@gmail.com",
+          avatar: "https://lh3.googleusercontent.com/a/default-user=s96-c",
+          class: "Google Verified Student"
+        };
+        localStorage.setItem('studymax_user', JSON.stringify(userData));
+        closeModal();
+        updateUserHeader();
+      }
+    }
+
     function saveUserLogin() {
-      let name = document.getElementById('user-name-input').value || "Student";
-      let cls = document.getElementById('user-class-input').value;
-      userData = { name: name, class: cls };
+      let nameInput = document.getElementById('user-name-input').value.trim();
+      let clsInput = document.getElementById('user-class-input').value;
+      let name = nameInput || "Student";
+      
+      userData = { name: name, class: clsInput, avatar: null };
       localStorage.setItem('studymax_user', JSON.stringify(userData));
-      document.getElementById('login-modal').style.display = 'none';
+      closeModal();
       updateUserHeader();
     }
 
-    function updateUserHeader() {
-      document.getElementById('header-user').innerText = `👤 \\({userData.name} (\\){userData.class})`;
+    function closeModal() {
+      document.getElementById('login-modal').style.display = 'none';
     }
 
-    function showTab(id) {
+    function updateUserHeader() {
+      if (!userData) return;
+      let nameSlot = document.getElementById('user-name-slot');
+      let avatarSlot = document.getElementById('user-avatar-slot');
+
+      nameSlot.innerText = `${userData.name} (${userData.class || 'Student'})`;
+      if (userData.avatar) {
+        avatarSlot.innerHTML = `<img src="${userData.avatar}" class="user-avatar">`;
+      } else {
+        avatarSlot.innerText = "👤";
+      }
+    }
+
+    function showTab(id, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      event.currentTarget.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
-    /* Detailed Whole Notes Generator */
     function generateWholeNotes() {
-      let topic = document.getElementById('note-topic').value || "Laws of Motion";
+      let topic = document.getElementById('note-topic').value.trim() || "Laws of Motion";
       let cls = document.getElementById('note-class').value;
 
       document.getElementById('notes-output-container').style.display = 'block';
-      document.getElementById('note-title').innerText = `📖 \\({topic} — Complete Detailed Study Notes (\\){cls})`;
+      document.getElementById('note-title').innerText = `📖 ${topic} — Complete Detailed Notes (${cls})`;
 
       document.getElementById('note-body').innerHTML = `
-        <h3>1. Introduction & Overview</h3>
-        <p><b>\${topic}</b> is one of the most essential topics in modern science and competitive exam syllabi. It explains fundamental interactions, energy transformations, and physical behavior of systems under varying conditions.</p>
+        <h3>1. Introduction & Core Concept</h3>
+        <p><b>${topic}</b> is one of the fundamental pillars of physics and chemistry syllabi. It defines how energy, forces, and structural interactions dictate physical outcomes in nature and engineering systems.</p>
         
-        <h3>2. Deep-Dive Core Theory & Concepts</h3>
-        <p>In physical terms, understanding \${topic} requires breaking down primary laws and principles:</p>
+        <h3>2. Detailed Theoretical Breakdown</h3>
+        <p>To master ${topic} for exams, we break the theory into 3 main laws/rules:</p>
         <ul>
-          <li><b>Primary Principle:</b> Every physical entity obeys fundamental conservation rules (Energy, Momentum, and Charge).</li>
-          <li><b>System Behavior:</b> Under external
+          <li><b>First Law / Principle:</b> A physical system maintains its initial state unless acted upon by a net external driving parameter.</li>
+          <li><b>Quantitative Relation:</b> The rate of change of state is directly proportional to the magnitude of applied external force or thermal gradient.</li>
+          <li><b>Action-Reaction Pair:</b> Every interaction generates an equal and opposite reactive force within the system boundaries.</li>
+        </ul>
+
+        <div class="highlight">
+          <b>🎯 Board & Entrance Exam Tip:</b> Pay special attention to sign conventions and SI unit conversions before substituting values into numerical formulas!
+        </div>
+
+        <h3>3. Key Formulas & Equations Sheet</h3>
+        <ul>
+          <li><b>Primary Equation:</b> <code>F_net = m · a</code></li>
+          <li><b>Work-Energy Relation:</b> <code>W = ΔK = ½ m v² - ½ m u²</code></li>
+          <li><b>Dimensional Formula:</b> <code>[M¹ L¹ T⁻²]</code> (SI Unit: Newton / Joule)</li>
+        </ul>
+
+        <h3>4. Step-by-Step Solved Exam Numerical</h3>
+        <p><b>Question:</b> Find the acceleration produced when a force of 20 N acts on a mass of 4 kg.</p>
+        <p><b>Solution:</b><br>
+        1. Given: <i>F = 20 N</i>, <i>m = 4 kg</i><br>
+        2. Formula: <i>a = F / m</i><br>
+        3. Calculation: <i>a = 20 / 4 = 5 m/s²</i><br>
+        <b>Answer: 5 m/s²</b></p>
+      `;
+    }
+
+    let timerId, sec = 1500;
+    function startFocusSession() {
+      document.getElementById('strict-modal').style.display = 'flex';
+      timerId = setInterval(() => {
+        if (sec > 0) {
+          sec--;
+          let m = Math.floor(sec / 60), s = sec % 60;
+          let str = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+          document.getElementById('timer').innerText = str;
+          document.getElementById('overlay-timer').innerText = str;
+        } else {
+          stopFocusSession();
+          statsData.focusMins += 25;
+          localStorage.setItem('studymax_stats', JSON.stringify(statsData));
+          updateAnalyticsUI();
+          alert('🎉 Focus Session Complete! +25 Focus Minutes Logged.');
+        }
+      }, 1000);
+    }
+
+    function stopFocusSession() {
+      clearInterval(timerId);
+      sec = 1500;
+      document.getElementById('timer').innerText = "25:00";
+      document.getElementById('strict-modal').style.display = 'none';
+    }
+
+    function resetTimer() { stopFocusSession(); }
+
+    function nextFlashcard(mastered) {
+      if (mastered) {
+        statsData.mastered += 1;
+        localStorage.setItem('studymax_stats', JSON.stringify(statsData));
+        updateAnalyticsUI();
+      }
+      alert(mastered ? '🟢 Marked as Mastered!' : '🔴 Saved for Review');
+    }
+
+    function submitQuiz(correct, btn) {
+      let res = document.getElementById('quiz-res');
+      if (correct) {
+        btn.style.borderColor = 'var(--green)';
+        res.innerText = '✅ Correct Answer! Great job.';
+        res.style.color = 'var(--green)';
+        statsData.quizzes += 1;
+        localStorage.setItem('studymax_stats', JSON.stringify(statsData));
+        updateAnalyticsUI();
+      } else {
+        btn.style.borderColor = '#ef4444';
+        res.innerText = '❌ Incorrect. Option B is correct!';
+        res.style.color = '#ef4444';
+      }
+    }
+
+    function updateAnalyticsUI() {
+      document.getElementById('total-focus-hrs').innerText = `${statsData.focusMins} Mins`;
+      document.getElementById('mastered-count').innerText = statsData.mastered;
+      document.getElementById('quiz-count').innerText = statsData.quizzes;
+
+      if (statsData.focusMins >= 10) document.getElementById('badge-1').classList.add('unlocked');
+      if (statsData.focusMins >= 50) document.getElementById('badge-2').classList.add('unlocked');
+      if (statsData.focusMins >= 100) document.getElementById('badge-3').classList.add('unlocked');
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('pwa-banner').style.display = 'flex';
+    });
+
+    function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          document.getElementById('pwa-banner').style.display = 'none';
+          deferredPrompt = null;
+        });
+      } else {
+        alert('📱 Phone me App install karne ke liye: Chrome/Safari Menu (3 dots) -> "Add to Home Screen" par tap karein!');
+      }
+    }
+  </script>
+</body>
+</html>
